@@ -13,13 +13,23 @@ const TEXT_SIZES = {
   lg: "text-2xl",
 };
 
-function Logo({ size = "md", showText = true }) {
+/**
+ * @param {{
+ *   size?: "sm" | "md" | "lg",
+ *   showText?: boolean,
+ *   markClassName?: string,
+ * }} props `markClassName` is optional and merged last, so a page can
+ *   recolour the "+" mark (for example bg-emerald-700) without affecting
+ *   other uses of the logo.
+ */
+function Logo({ size = "md", showText = true, markClassName }) {
   return (
     <div className="inline-flex items-center gap-3">
       <span
         className={cn(
           "flex items-center justify-center bg-blue-600 font-bold leading-none text-white",
           MARK_SIZES[size],
+          markClassName,
         )}
         aria-hidden="true"
       >

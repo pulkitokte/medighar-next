@@ -1,59 +1,47 @@
 import {
-  ShieldCheck,
+  BookOpen,
   GitCompare,
   UserSearch,
-  MapPin,
+  Store,
   Zap,
-  HeartHandshake,
+  ClipboardList,
 } from "lucide-react";
 
 export const FEATURES = [
   {
-    title: "Verified Healthcare Information",
+    title: "Clear Health Information",
     description:
-      "Access medically reviewed content you can trust for every health decision.",
-    icon: ShieldCheck,
-    iconBg: "bg-blue-100",
-    iconText: "text-blue-600",
+      "Read organized information about medicines and diseases in plain language.",
+    icon: BookOpen,
   },
   {
-    title: "Compare Treatment Systems",
+    title: "Compare Medicines",
     description:
-      "Understand and compare different healthcare approaches before you choose.",
+      "Put medicines side by side to understand how they differ before you decide.",
     icon: GitCompare,
-    iconBg: "bg-green-100",
-    iconText: "text-green-600",
   },
   {
-    title: "Discover Qualified Doctors",
+    title: "Browse Doctors",
     description:
-      "Find experienced doctors matched to your specific healthcare needs.",
+      "Browse doctor profiles by specialty, experience, city and healthcare system.",
     icon: UserSearch,
-    iconBg: "bg-purple-100",
-    iconText: "text-purple-600",
   },
   {
-    title: "Find Nearby Pharmacies",
+    title: "Browse Pharmacies",
     description:
-      "Locate pharmacies close to you for quick and convenient access to medicines.",
-    icon: MapPin,
-    iconBg: "bg-amber-100",
-    iconText: "text-amber-600",
+      "Look up pharmacies and their services, filtered by city, type and home delivery.",
+    icon: Store,
   },
   {
-    title: "Fast Smart Search",
+    title: "Fast Search",
     description:
-      "Get relevant results instantly across doctors, diseases and medicines.",
+      "Search across doctors, diseases, medicines and pharmacies from one place.",
     icon: Zap,
-    iconBg: "bg-cyan-100",
-    iconText: "text-cyan-600",
   },
   {
-    title: "Free & Easy To Use",
+    title: "Personal Health Tools",
     description:
-      "Enjoy a simple, intuitive experience with no cost to get started.",
-    icon: HeartHandshake,
-    iconBg: "bg-pink-100",
-    iconText: "text-pink-600",
+      "Keep records, appointments, reminders and family profiles together.",
+    icon: ClipboardList,
   },
 ];

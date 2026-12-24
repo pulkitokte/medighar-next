@@ -4,25 +4,27 @@ export const STEPS = [
   {
     number: 1,
     title: "Search",
-    description: "Search doctors, medicines or diseases.",
+    description: "Search doctors, medicines, diseases and pharmacies.",
     icon: Search,
   },
   {
     number: 2,
     title: "Compare",
-    description: "Compare treatment approaches and healthcare systems.",
+    description:
+      "Compare medicines side by side and read about different healthcare approaches.",
     icon: Scale,
   },
   {
     number: 3,
     title: "Connect",
-    description: "Find doctors and nearby pharmacies.",
+    description: "Browse doctor and pharmacy profiles and contact details.",
     icon: Users,
   },
   {
     number: 4,
     title: "Take Action",
-    description: "Book appointments or continue your healthcare journey.",
+    description:
+      "Record appointments, set reminders and keep your health information organized.",
     icon: CheckCircle2,
   },
 ];

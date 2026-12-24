@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Section from "@/shared/components/ui/Section.jsx";
 import Container from "@/shared/components/ui/Container.jsx";
-import PageHeading from "@/shared/components/ui/PageHeading.jsx";
+import SectionHeading from "@/features/home/components/SectionHeading.jsx";
 import { cn } from "@/shared/lib/cn.js";
 import { FAQS } from "@/data/home/faqs.js";
 
@@ -14,8 +14,10 @@ function FAQItem({ faq, isOpen, onToggle, id }) {
   return (
     <div
       className={cn(
-        "transition-premium overflow-hidden rounded-2xl border",
-        isOpen ? "border-emerald-200 bg-emerald-50/40" : "border-slate-100 bg-white",
+        "overflow-hidden rounded-2xl border transition-colors duration-200",
+        isOpen
+          ? "border-emerald-200 bg-emerald-50/50 shadow-md shadow-emerald-900/5"
+          : "border-slate-200 bg-white shadow-sm",
       )}
     >
       <h3>
@@ -25,21 +27,27 @@ function FAQItem({ faq, isOpen, onToggle, id }) {
           aria-expanded={isOpen}
           aria-controls={panelId}
           onClick={onToggle}
-          className="transition-premium flex w-full items-center justify-between gap-4 px-6 py-5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-500"
+          className={cn(
+            "flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition-colors duration-200 sm:px-6 sm:py-5",
+            "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emerald-600",
+            isOpen
+              ? "rounded-t-2xl hover:bg-emerald-50"
+              : "rounded-2xl hover:bg-slate-50",
+          )}
         >
-          <span className="text-base font-medium text-slate-900 sm:text-lg">
+          <span className="text-base font-medium leading-snug text-slate-900 sm:text-lg">
             {faq.question}
           </span>
           <span
             className={cn(
-              "transition-premium flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+              "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors duration-200",
               isOpen ? "bg-emerald-100" : "bg-slate-100",
             )}
           >
             <ChevronDown
               className={cn(
                 "h-4 w-4 transition-transform duration-300",
-                isOpen ? "rotate-180 text-emerald-600" : "text-slate-500",
+                isOpen ? "rotate-180 text-emerald-700" : "text-slate-600",
               )}
               aria-hidden="true"
             />
@@ -59,7 +67,7 @@ function FAQItem({ faq, isOpen, onToggle, id }) {
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="overflow-hidden"
           >
-            <p className="px-6 pb-6 text-sm leading-relaxed text-slate-600 sm:text-base">
+            <p className="mx-5 max-w-2xl border-t border-emerald-100 pb-6 pt-4 text-sm leading-relaxed text-slate-600 sm:mx-6 sm:text-base sm:leading-7">
               {faq.answer}
             </p>
           </motion.div>
@@ -77,16 +85,15 @@ function FAQ() {
   };
 
   return (
-    <Section paddingY="py-20 sm:py-28" className="bg-slate-50">
-      <Container className="flex flex-col items-center gap-12">
-        <div className="flex max-w-2xl flex-col items-center gap-4 text-center">
-          <PageHeading
-            title="Frequently Asked Questions"
-            subtitle="Answers to common questions about how Medighar works."
-          />
-        </div>
+    <Section paddingY="py-20 sm:py-28" className="bg-white">
+      <Container className="flex flex-col items-center gap-12 sm:gap-14">
+        <SectionHeading
+          id="faq"
+          title="Frequently Asked Questions"
+          subtitle="Answers to common questions about how Medighar works."
+        />
 
-        <div className="flex w-full max-w-3xl flex-col gap-3">
+        <div className="flex w-full max-w-3xl flex-col gap-3 sm:gap-4">
           {FAQS.map((faq, index) => (
             <FAQItem
               key={faq.question}

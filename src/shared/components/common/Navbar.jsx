@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Home,
   Stethoscope,
@@ -25,12 +25,15 @@ import {
   Menu,
   X,
   ChevronDown,
+  Search,
 } from "lucide-react";
 import { cn } from "@/shared/lib/cn.js";
 import Logo from "@/shared/components/common/Logo.jsx";
 import Button from "@/shared/components/ui/Button.jsx";
+import Container from "@/shared/components/ui/Container.jsx";
 import { useFeatureDiscovery } from "@/hooks/useFeatureDiscovery.js";
 import { useAuth } from "@/hooks/useAuth.js";
+import { requestGlobalSearchOpen } from "@/hooks/useGlobalSearch.js";
 
 const PRIMARY_LINKS = [
   { label: "Home", to: "/home", icon: Home },
@@ -79,6 +82,15 @@ const SECONDARY_GROUPS = [
   },
 ];
 
+const FOCUS_RING =
+  "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
+
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+// The desktop navigation shows from lg (1024px) upwards; below that the
+// header shows only the logo, search, account button and the menu button.
+const DESKTOP_QUERY = "(min-width: 1024px)";
+
 function PrimaryNavLink({ link }) {
   const Icon = link.icon;
 
@@ -87,16 +99,24 @@ function PrimaryNavLink({ link }) {
       to={link.to}
       className={({ isActive }) =>
         cn(
-          "transition-premium relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600",
+          "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-200",
           "hover:bg-slate-100 hover:text-slate-900",
-          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500",
-          isActive && "bg-blue-50 text-blue-700",
+          FOCUS_RING,
+          isActive && "bg-emerald-50 text-emerald-800",
         )
       }
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {link.label}
     </NavLink>
+  );
+}
+
+function NewBadge() {
+  return (
+    <span className="ml-auto shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">
+      New
+    </span>
   );
 }
 
@@ -110,20 +130,16 @@ function MoreMenuLink({ link, onNavigate }) {
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600",
+          "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-slate-600 transition-colors duration-200",
           "hover:bg-slate-50 hover:text-slate-900",
-          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500",
-          isActive && "bg-blue-50 text-blue-700",
+          FOCUS_RING,
+          isActive && "bg-emerald-50 text-emerald-800",
         )
       }
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {link.label}
-      {isNew(link.to) && (
-        <span className="ml-auto shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-          New
-        </span>
-      )}
+      {isNew(link.to) && <NewBadge />}
     </NavLink>
   );
 }
@@ -131,6 +147,7 @@ function MoreMenuLink({ link, onNavigate }) {
 function MoreMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
+  const buttonRef = useRef(null);
   const menuId = "navbar-more-menu";
 
   useEffect(() => {
@@ -146,7 +163,11 @@ function MoreMenu() {
     }
 
     function handleKeyDown(event) {
-      if (event.key === "Escape") setIsOpen(false);
+      if (event.key === "Escape") {
+        setIsOpen(false);
+        // Return focus to the control that opened the menu.
+        buttonRef.current?.focus();
+      }
     }
 
     document.addEventListener("mousedown", handlePointerDown);
@@ -158,18 +179,30 @@ function MoreMenu() {
     };
   }, [isOpen]);
 
+  // Close when keyboard focus leaves the whole menu (button + panel). The
+  // panel has tabIndex={-1}, so clicking its padding keeps focus inside.
+  const handleBlur = (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsOpen(false);
+    }
+  };
+
   return (
-    <div ref={containerRef} className="relative hidden md:block">
+    <div
+      ref={containerRef}
+      onBlur={handleBlur}
+      className="relative hidden lg:block"
+    >
       <button
+        ref={buttonRef}
         type="button"
         onClick={() => setIsOpen((previous) => !previous)}
-        aria-haspopup="true"
         aria-expanded={isOpen}
         aria-controls={menuId}
         className={cn(
-          "transition-premium inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600",
+          "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-200",
           "hover:bg-slate-100 hover:text-slate-900",
-          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500",
+          FOCUS_RING,
           isOpen && "bg-slate-100 text-slate-900",
         )}
       >
@@ -186,12 +219,13 @@ function MoreMenu() {
       {isOpen && (
         <div
           id={menuId}
-          className="absolute right-0 top-full z-50 mt-2 w-[560px] max-w-[90vw] rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/10"
+          tabIndex={-1}
+          className="absolute right-0 top-full z-50 mt-2 w-[560px] max-w-[90vw] rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/10 outline-none"
         >
           <div className="grid grid-cols-2 gap-x-6 gap-y-5">
             {SECONDARY_GROUPS.map((group) => (
               <div key={group.label} className="flex flex-col gap-1">
-                <span className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                <span className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {group.label}
                 </span>
                 {group.links.map((link) => (
@@ -220,21 +254,40 @@ function MobileNavLink({ link, onNavigate }) {
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(
-          "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-700",
+          "flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 transition-colors duration-200",
           "hover:bg-slate-100",
-          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500",
-          isActive && "bg-blue-50 text-blue-700",
+          FOCUS_RING,
+          isActive && "bg-emerald-50 text-emerald-800",
         )
       }
     >
       <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
       {link.label}
-      {isNew(link.to) && (
-        <span className="ml-auto shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-          New
-        </span>
-      )}
+      {isNew(link.to) && <NewBadge />}
     </NavLink>
+  );
+}
+
+/**
+ * Visible search control. It only asks the existing, globally mounted
+ * Command Palette to open (the same request SearchHint and the Home hero
+ * use); it does not implement any search itself.
+ */
+function SearchButton() {
+  return (
+    <button
+      type="button"
+      onClick={() => requestGlobalSearchOpen()}
+      aria-label="Search Medighar"
+      className={cn(
+        "inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white text-sm font-medium text-slate-600 transition-colors duration-200 xl:w-auto xl:px-4",
+        "hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800",
+        FOCUS_RING,
+      )}
+    >
+      <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+      <span className="hidden xl:inline">Search</span>
+    </button>
   );
 }
 
@@ -244,32 +297,78 @@ function Navbar() {
   const { user } = useAuth();
   const accountLabel = user ? "Account" : "Sign in";
 
+  const menuButtonRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const panelRef = useRef(null);
+
+  // Mobile menu: move focus into the dialog, keep Tab inside it, close on
+  // Escape or when the viewport grows to the desktop layout, lock body
+  // scroll, and give focus back to the menu button when it closes.
   useEffect(() => {
     if (!isMobileMenuOpen) return undefined;
 
+    const panel = panelRef.current;
+    const trigger = menuButtonRef.current;
+    const desktopQuery = window.matchMedia(DESKTOP_QUERY);
+
+    closeButtonRef.current?.focus();
+
     function handleKeyDown(event) {
-      if (event.key === "Escape") setIsMobileMenuOpen(false);
+      if (event.key === "Escape") {
+        setIsMobileMenuOpen(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !panel) return;
+
+      const focusable = Array.from(panel.querySelectorAll(FOCUSABLE_SELECTOR));
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (!panel.contains(document.activeElement)) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    function handleDesktopChange(event) {
+      if (event.matches) setIsMobileMenuOpen(false);
     }
 
     document.addEventListener("keydown", handleKeyDown);
+    desktopQuery.addEventListener("change", handleDesktopChange);
     document.body.style.overflow = "hidden";
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
+      desktopQuery.removeEventListener("change", handleDesktopChange);
       document.body.style.overflow = "";
+
+      if (trigger && document.contains(trigger)) trigger.focus();
     };
   }, [isMobileMenuOpen]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-md">
-      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center gap-4 px-4 sm:px-6 lg:px-8">
-        <NavLink to="/home" className="flex shrink-0 items-center">
-          <Logo size="sm" showText />
-        </NavLink>
+      <Container className="flex h-16 items-center gap-4">
+        <Link
+          to="/home"
+          className={cn("flex shrink-0 items-center rounded-lg", FOCUS_RING)}
+        >
+          <Logo size="sm" showText markClassName="bg-emerald-700" />
+        </Link>
 
         <nav
           aria-label="Primary navigation"
-          className="hidden min-w-0 flex-1 items-center gap-1 md:flex"
+          className="hidden min-w-0 flex-1 items-center gap-1 lg:flex"
         >
           {PRIMARY_LINKS.map((link) => (
             <PrimaryNavLink key={link.to} link={link} />
@@ -278,35 +377,45 @@ function Navbar() {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <SearchButton />
+
           <Button
             size="sm"
             onClick={() => navigate("/login")}
-            className="hidden sm:inline-flex"
+            className={cn(
+              "hidden bg-emerald-700 hover:bg-emerald-800 sm:inline-flex",
+              FOCUS_RING,
+            )}
           >
             {accountLabel}
           </Button>
 
           <button
+            ref={menuButtonRef}
             type="button"
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={isMobileMenuOpen}
             aria-controls="mobile-nav-panel"
-            className="transition-premium flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500 md:hidden"
+            className={cn(
+              "flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:bg-slate-100 lg:hidden",
+              FOCUS_RING,
+            )}
           >
             <Menu className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </Container>
 
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-[150] md:hidden">
+        <div className="fixed inset-0 z-[150] lg:hidden">
           <div
             className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm"
             onClick={() => setIsMobileMenuOpen(false)}
             aria-hidden="true"
           />
           <div
+            ref={panelRef}
             id="mobile-nav-panel"
             role="dialog"
             aria-modal="true"
@@ -314,12 +423,16 @@ function Navbar() {
             className="absolute inset-y-0 right-0 flex w-full max-w-xs flex-col overflow-y-auto border-l border-slate-200 bg-white shadow-2xl"
           >
             <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
-              <Logo size="sm" showText />
+              <Logo size="sm" showText markClassName="bg-emerald-700" />
               <button
+                ref={closeButtonRef}
                 type="button"
                 onClick={() => setIsMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                className={cn(
+                  "flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:bg-slate-100",
+                  FOCUS_RING,
+                )}
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -341,7 +454,7 @@ function Navbar() {
 
               {SECONDARY_GROUPS.map((group) => (
                 <div key={group.label} className="flex flex-col gap-1">
-                  <span className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
+                  <span className="px-4 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                     {group.label}
                   </span>
                   {group.links.map((link) => (
@@ -362,6 +475,7 @@ function Navbar() {
                   setIsMobileMenuOpen(false);
                   navigate("/login");
                 }}
+                className={cn("bg-emerald-700 hover:bg-emerald-800", FOCUS_RING)}
               >
                 {accountLabel}
               </Button>

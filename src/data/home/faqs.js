@@ -2,7 +2,7 @@ export const FAQS = [
   {
     question: "Is Medighar free?",
     answer:
-      "Yes, Medighar is completely free to use. You can search doctors, medicines, diseases and pharmacies at no cost.",
+      "Medighar is currently free to use. You can browse doctors, medicines, diseases and pharmacies without an account.",
   },
   {
     question: "Does Medighar replace doctors?",
@@ -12,31 +12,31 @@ export const FAQS = [
   {
     question: "Which healthcare system should I choose?",
     answer:
-      "It depends on your condition and personal preference. Medighar lets you explore Allopathy, Ayurveda, Homeopathy and Naturopathy so you can make an informed choice.",
+      "It depends on your condition and personal preference. Medighar introduces Allopathy, Ayurveda, Homeopathy and Naturopathy as general information; please talk to a qualified professional before deciding.",
   },
   {
-    question: "Can I compare treatments?",
+    question: "Can I compare medicines?",
     answer:
-      "Yes, Medighar allows you to compare treatment approaches across different healthcare systems before deciding on a course of action.",
+      "Yes. Add up to four medicines to the comparison list and view them side by side.",
   },
   {
     question: "Are medicines verified?",
     answer:
-      "All medicine information on Medighar is reviewed for accuracy so you can make confident, well-informed decisions.",
+      "Medicine entries are general information and are not a substitute for advice from a doctor or pharmacist. Please check with one before taking any medicine.",
   },
   {
-    question: "Can I find nearby pharmacies?",
+    question: "Can I find pharmacies?",
     answer:
-      "Yes, Medighar helps you locate pharmacies near your location for quick and convenient access to medicines.",
+      "Yes. Browse pharmacies and filter them by city, type and home delivery. Medighar does not use your location.",
   },
   {
     question: "Can I search diseases?",
     answer:
-      "Absolutely. You can search diseases to understand their symptoms, causes and possible treatment options.",
+      "Yes. Browse diseases by category and severity, and read their symptoms, causes and treatment summaries.",
   },
   {
-    question: "Will appointments be supported?",
+    question: "Can I manage appointments?",
     answer:
-      "Appointment booking is on our roadmap and will be available as Medighar continues to grow.",
+      "Yes. After signing in, you can record appointments from a doctor's profile and track them, along with reminders, on the Appointments page.",
   },
 ];

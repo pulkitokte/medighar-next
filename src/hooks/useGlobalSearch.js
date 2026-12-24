@@ -15,10 +15,10 @@ const DEBOUNCE_MS = 200;
 
 /**
  * Window event name used by any page-level "Search across Medighar"
- * entry point (see SearchHint.jsx) to request that the single, globally
- * mounted Command Palette instance open itself. Kept colocated with the
- * hook that owns the palette's actual state, mirroring the same
- * window-CustomEvent pattern already used by preferences/discovery
+ * entry point (see SearchHint.jsx, the Home hero search) to request that
+ * the single, globally mounted Command Palette instance open itself. Kept
+ * colocated with the hook that owns the palette's actual state, mirroring
+ * the same window-CustomEvent pattern already used by preferences/discovery
  * repositories elsewhere in the app.
  */
 const GLOBAL_SEARCH_OPEN_EVENT = "global-search:open-request";
@@ -28,10 +28,18 @@ const GLOBAL_SEARCH_OPEN_EVENT = "global-search:open-request";
  * Safe to call from anywhere (e.g. a page-level "Search everything"
  * button) without needing its own useGlobalSearch() instance, which
  * would otherwise duplicate data-fetching and have no visible effect.
+ * An optional string `query` pre-fills the palette's search box; any other
+ * value (including a click event passed by an onClick handler) is ignored,
+ * so existing callers behave exactly as before.
+ * @param {string} [query]
  */
-export function requestGlobalSearchOpen() {
+export function requestGlobalSearchOpen(query) {
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new Event(GLOBAL_SEARCH_OPEN_EVENT));
+  window.dispatchEvent(
+    new CustomEvent(GLOBAL_SEARCH_OPEN_EVENT, {
+      detail: { query: typeof query === "string" ? query : undefined },
+    }),
+  );
 }
 
 /**
@@ -223,11 +231,23 @@ export function useGlobalSearch() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, open, close, toggle]);
 
-  // Page-level entry points (SearchHint.jsx) request an open via a
-  // window event rather than holding their own hook instance.
+  // Page-level entry points (SearchHint.jsx, the Home hero search) request
+  // an open via a window event rather than holding their own hook instance.
+  // The request may carry a query to pre-fill the palette.
   useEffect(() => {
-    window.addEventListener(GLOBAL_SEARCH_OPEN_EVENT, open);
-    return () => window.removeEventListener(GLOBAL_SEARCH_OPEN_EVENT, open);
+    function handleOpenRequest(event) {
+      const requestedQuery = event.detail?.query;
+
+      if (typeof requestedQuery === "string") {
+        setQuery(requestedQuery);
+      }
+
+      open();
+    }
+
+    window.addEventListener(GLOBAL_SEARCH_OPEN_EVENT, handleOpenRequest);
+    return () =>
+      window.removeEventListener(GLOBAL_SEARCH_OPEN_EVENT, handleOpenRequest);
   }, [open]);
 
   return {
