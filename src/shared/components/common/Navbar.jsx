@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import {
+  Link,
+  NavLink,
+  matchPath,
+  useLocation,
+  useNavigate,
+} from "react-router-dom";
 import {
   Home,
   Stethoscope,
@@ -82,6 +88,22 @@ const SECONDARY_GROUPS = [
   },
 ];
 
+// Every destination listed in the More menu, flattened once.
+const MORE_LINKS = SECONDARY_GROUPS.flatMap((group) => group.links);
+
+/**
+ * True when the current pathname belongs to a More-menu destination. It uses
+ * the same matching rules as NavLink (whole path segments, nested routes
+ * included, so /appointments/book/doctor-1 counts as /appointments and
+ * /saved-extra does not count as /saved).
+ * @param {string} pathname
+ */
+function isMoreRouteActive(pathname) {
+  return MORE_LINKS.some(
+    (link) => matchPath({ path: link.to, end: false }, pathname) !== null,
+  );
+}
+
 const FOCUS_RING =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
 
@@ -146,6 +168,8 @@ function MoreMenuLink({ link, onNavigate }) {
 
 function MoreMenu() {
   const [isOpen, setIsOpen] = useState(false);
+  const { pathname } = useLocation();
+  const hasActiveRoute = isMoreRouteActive(pathname);
   const containerRef = useRef(null);
   const buttonRef = useRef(null);
   const menuId = "navbar-more-menu";
@@ -203,7 +227,11 @@ function MoreMenu() {
           "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 transition-colors duration-200",
           "hover:bg-slate-100 hover:text-slate-900",
           FOCUS_RING,
-          isOpen && "bg-slate-100 text-slate-900",
+          hasActiveRoute && "bg-emerald-50 text-emerald-800",
+          isOpen &&
+            (hasActiveRoute
+              ? "bg-emerald-100"
+              : "bg-slate-100 text-slate-900"),
         )}
       >
         More
@@ -357,56 +385,64 @@ function Navbar() {
   }, [isMobileMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-md">
-      <Container className="flex h-16 items-center gap-4">
-        <Link
-          to="/home"
-          className={cn("flex shrink-0 items-center rounded-lg", FOCUS_RING)}
-        >
-          <Logo size="sm" showText markClassName="bg-emerald-700" />
-        </Link>
-
-        <nav
-          aria-label="Primary navigation"
-          className="hidden min-w-0 flex-1 items-center gap-1 lg:flex"
-        >
-          {PRIMARY_LINKS.map((link) => (
-            <PrimaryNavLink key={link.to} link={link} />
-          ))}
-          <MoreMenu />
-        </nav>
-
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <SearchButton />
-
-          <Button
-            size="sm"
-            onClick={() => navigate("/login")}
-            className={cn(
-              "hidden bg-emerald-700 hover:bg-emerald-800 sm:inline-flex",
-              FOCUS_RING,
-            )}
+    <>
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-md">
+        <Container className="flex h-16 items-center gap-4">
+          <Link
+            to="/home"
+            className={cn("flex shrink-0 items-center rounded-lg", FOCUS_RING)}
           >
-            {accountLabel}
-          </Button>
+            <Logo size="sm" showText markClassName="bg-emerald-700" />
+          </Link>
 
-          <button
-            ref={menuButtonRef}
-            type="button"
-            onClick={() => setIsMobileMenuOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={isMobileMenuOpen}
-            aria-controls="mobile-nav-panel"
-            className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:bg-slate-100 lg:hidden",
-              FOCUS_RING,
-            )}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden min-w-0 flex-1 items-center gap-1 lg:flex"
           >
-            <Menu className="h-5 w-5" aria-hidden="true" />
-          </button>
-        </div>
-      </Container>
+            {PRIMARY_LINKS.map((link) => (
+              <PrimaryNavLink key={link.to} link={link} />
+            ))}
+            <MoreMenu />
+          </nav>
 
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <SearchButton />
+
+            <Button
+              size="sm"
+              onClick={() => navigate("/login")}
+              className={cn(
+                "hidden bg-emerald-700 hover:bg-emerald-800 sm:inline-flex",
+                FOCUS_RING,
+              )}
+            >
+              {accountLabel}
+            </Button>
+
+            <button
+              ref={menuButtonRef}
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={isMobileMenuOpen}
+              aria-controls="mobile-nav-panel"
+              className={cn(
+                "flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:bg-slate-100 lg:hidden",
+                FOCUS_RING,
+              )}
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+        </Container>
+
+      </header>
+
+      {/* The overlay is a sibling of the header, not a child. The header uses
+          backdrop-blur, which makes it the containing block for any fixed
+          descendant, so a fixed overlay inside it was sized to the 64px header
+          instead of the viewport. Rendered here, "fixed inset-0" fills the
+          screen and the z-index still places it above the header. */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-[150] lg:hidden">
           <div
@@ -483,7 +519,7 @@ function Navbar() {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }
 
