@@ -17,14 +17,19 @@ function DoctorFilters({ value, onChange }) {
     onChange({ ...value, verifiedOnly: !value.verifiedOnly });
   };
 
+  // Phones: two columns, with Specialty (the longest labels) on its own
+  // row, so Experience/Location and Gender/Verified pair up. From sm:
+  // three columns. From lg: one row of four selects plus the toggle.
   return (
-    <div className="flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
-      <FilterSelect
-        label="Specialty"
-        value={value.specialty}
-        options={["All", ...SPECIALTIES]}
-        onChange={handleFieldChange("specialty")}
-      />
+    <div className="grid w-full grid-cols-2 items-end gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+      <div className="col-span-2 sm:col-span-1">
+        <FilterSelect
+          label="Specialty"
+          value={value.specialty}
+          options={["All", ...SPECIALTIES]}
+          onChange={handleFieldChange("specialty")}
+        />
+      </div>
       <FilterSelect
         label="Experience"
         value={value.experience}
@@ -49,11 +54,11 @@ function DoctorFilters({ value, onChange }) {
         aria-pressed={value.verifiedOnly}
         onClick={toggleVerified}
         className={cn(
-          "transition-premium inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium",
-          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500",
+          "inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors duration-200 lg:w-auto",
+          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600",
           value.verifiedOnly
-            ? "border-sky-200 bg-sky-100 text-sky-700"
-            : "border-slate-200 bg-white text-slate-600 hover:border-sky-200 hover:bg-sky-50",
+            ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+            : "border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:bg-emerald-50",
         )}
       >
         <BadgeCheck className="h-4 w-4" aria-hidden="true" />

@@ -33,35 +33,44 @@ function DoctorsPage() {
 
   return (
     <Section
-      paddingY="py-14 sm:py-20"
-      className="bg-gradient-to-b from-sky-50/50 via-white to-white"
+      paddingY="py-10 sm:py-14"
+      className="bg-gradient-to-b from-emerald-50/40 via-white to-white"
     >
-      <Container className="flex flex-col gap-10">
+      <Container className="flex flex-col gap-6 sm:gap-8">
         <PageHeading
           title="Find Your Doctor"
           subtitle="Browse qualified, verified doctors across specialties, cities and healthcare systems."
           center
         />
 
-        <DiscoveryHint
-          hintKey="doctors"
-          icon={ShieldCheck}
-          title="Every doctor here is verified"
-          description="Filter by specialty, city, or healthcare system to find the right fit — each profile shows their credentials before you book."
-        />
+        {/* Notice, search/filter panel and search hint share one column width
+            and one tighter gap. The notice is a direct child (not wrapped in a
+            div of its own), so no empty gap is left when it has been
+            dismissed. */}
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+          <DiscoveryHint
+            hintKey="doctors"
+            icon={ShieldCheck}
+            title="Find the right doctor for you"
+            description="Filter doctors by specialty, city, experience or gender. Review each doctor's profile and credentials before booking."
+          />
 
-        <div className="card-surface mx-auto flex w-full max-w-4xl flex-col gap-5 border border-sky-100 bg-white/90 p-5 sm:p-6">
-          <DoctorSearchBar value={searchQuery} onChange={setSearchQuery} />
-          <div className="h-px w-full bg-sky-50" aria-hidden="true" />
-          <DoctorFilters value={filters} onChange={setFilters} />
+          <div className="flex w-full flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-16px_rgba(15,23,42,0.12)] sm:p-6">
+            <DoctorSearchBar value={searchQuery} onChange={setSearchQuery} />
+            <div className="h-px w-full bg-slate-100" aria-hidden="true" />
+            <DoctorFilters value={filters} onChange={setFilters} />
+          </div>
+
+          <div className="flex justify-center">
+            <SearchHint />
+          </div>
         </div>
 
-        <div className="flex justify-center">
-          <SearchHint />
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <DoctorSort value={sortBy} onChange={setSortBy} />
+        <section aria-label="Doctor results" className="flex flex-col gap-5">
+          {/* The rule under the sort row ties it to the results below it. */}
+          <div className="border-b border-slate-200 pb-4">
+            <DoctorSort value={sortBy} onChange={setSortBy} />
+          </div>
 
           {loading ? (
             <LoadingState
@@ -83,7 +92,7 @@ function DoctorsPage() {
           ) : (
             <DoctorGrid doctors={paginatedDoctors} />
           )}
-        </div>
+        </section>
 
         <Pagination
           currentPage={currentPage}

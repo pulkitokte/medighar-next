@@ -88,6 +88,22 @@ const SECONDARY_GROUPS = [
   },
 ];
 
+// Desktop More panel: two stacked columns. The groups are different heights
+// (3, 6, 4 and 2 links), so laying them out as grid rows left a large empty
+// area under the short groups. Columns pair a short group with a longer one
+// so both columns end at about the same height. The group data itself (and
+// the mobile menu, which uses SECONDARY_GROUPS directly) is unchanged.
+const MORE_COLUMN_LABELS = [
+  ["Personal", "Planning"],
+  ["Care", "Account"],
+];
+
+const MORE_COLUMNS = MORE_COLUMN_LABELS.map((labels) =>
+  labels
+    .map((label) => SECONDARY_GROUPS.find((group) => group.label === label))
+    .filter(Boolean),
+);
+
 // Every destination listed in the More menu, flattened once.
 const MORE_LINKS = SECONDARY_GROUPS.flatMap((group) => group.links);
 
@@ -107,7 +123,8 @@ function isMoreRouteActive(pathname) {
 const FOCUS_RING =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600";
 
-const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 // The desktop navigation shows from lg (1024px) upwards; below that the
 // header shows only the logo, search, account button and the menu button.
@@ -229,9 +246,7 @@ function MoreMenu() {
           FOCUS_RING,
           hasActiveRoute && "bg-emerald-50 text-emerald-800",
           isOpen &&
-            (hasActiveRoute
-              ? "bg-emerald-100"
-              : "bg-slate-100 text-slate-900"),
+            (hasActiveRoute ? "bg-emerald-100" : "bg-slate-100 text-slate-900"),
         )}
       >
         More
@@ -248,20 +263,31 @@ function MoreMenu() {
         <div
           id={menuId}
           tabIndex={-1}
-          className="absolute right-0 top-full z-50 mt-2 w-[560px] max-w-[90vw] rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/10 outline-none"
+          className={cn(
+            "absolute right-0 top-full z-50 mt-2 w-[560px] max-w-[90vw] rounded-2xl border border-slate-200 bg-white p-4 shadow-lg shadow-slate-900/10 outline-none",
+            // Quick fade and 4px rise on open. "starting:" is the style the
+            // element enters from; the transition is switched off for both
+            // the operating-system and the in-app reduced-motion settings.
+            "transition duration-150 ease-out starting:translate-y-1 starting:opacity-0",
+            "motion-reduce:transition-none [:root[data-reduced-motion=true]_&]:transition-none",
+          )}
         >
-          <div className="grid grid-cols-2 gap-x-6 gap-y-5">
-            {SECONDARY_GROUPS.map((group) => (
-              <div key={group.label} className="flex flex-col gap-1">
-                <span className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  {group.label}
-                </span>
-                {group.links.map((link) => (
-                  <MoreMenuLink
-                    key={link.to}
-                    link={link}
-                    onNavigate={() => setIsOpen(false)}
-                  />
+          <div className="grid grid-cols-2 items-start gap-x-6">
+            {MORE_COLUMNS.map((groups) => (
+              <div key={groups[0].label} className="flex flex-col gap-5">
+                {groups.map((group) => (
+                  <div key={group.label} className="flex flex-col gap-1">
+                    <span className="px-3 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      {group.label}
+                    </span>
+                    {group.links.map((link) => (
+                      <MoreMenuLink
+                        key={link.to}
+                        link={link}
+                        onNavigate={() => setIsOpen(false)}
+                      />
+                    ))}
+                  </div>
                 ))}
               </div>
             ))}
@@ -386,7 +412,10 @@ function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/80 backdrop-blur-md">
+      {/* Fully opaque on purpose: any transparency lets coloured page content
+          (for example the emerald sort pill) show through as a blurred patch
+          while scrolling. */}
+      <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
         <Container className="flex h-16 items-center gap-4">
           <Link
             to="/home"
@@ -435,14 +464,13 @@ function Navbar() {
             </button>
           </div>
         </Container>
-
       </header>
 
-      {/* The overlay is a sibling of the header, not a child. The header uses
-          backdrop-blur, which makes it the containing block for any fixed
-          descendant, so a fixed overlay inside it was sized to the 64px header
-          instead of the viewport. Rendered here, "fixed inset-0" fills the
-          screen and the z-index still places it above the header. */}
+      {/* The overlay is a sibling of the header, not a child, so "fixed inset-0"
+          always fills the viewport. (When the header used backdrop-blur, that
+          made the header the containing block for fixed descendants and the
+          overlay was sized to the 64px bar; keep it a sibling so a future
+          blur or transform on the header cannot bring that back.) */}
       {isMobileMenuOpen && (
         <div className="fixed inset-0 z-[150] lg:hidden">
           <div
@@ -456,9 +484,9 @@ function Navbar() {
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
-            className="absolute inset-y-0 right-0 flex w-full max-w-xs flex-col overflow-y-auto border-l border-slate-200 bg-white shadow-2xl"
+            className="absolute inset-y-0 right-0 flex w-full max-w-xs flex-col overflow-y-auto border-l border-slate-200 bg-white pr-[env(safe-area-inset-right)] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 pb-4 pt-[max(1rem,env(safe-area-inset-top))]">
               <Logo size="sm" showText markClassName="bg-emerald-700" />
               <button
                 ref={closeButtonRef}
@@ -504,14 +532,17 @@ function Navbar() {
               ))}
             </nav>
 
-            <div className="mt-auto p-4">
+            <div className="mt-auto px-4 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <Button
                 fullWidth
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   navigate("/login");
                 }}
-                className={cn("bg-emerald-700 hover:bg-emerald-800", FOCUS_RING)}
+                className={cn(
+                  "bg-emerald-700 hover:bg-emerald-800",
+                  FOCUS_RING,
+                )}
               >
                 {accountLabel}
               </Button>

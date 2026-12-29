@@ -25,7 +25,9 @@ function FAQItem({ faq, isOpen, onToggle, id }) {
           type="button"
           id={buttonId}
           aria-expanded={isOpen}
-          aria-controls={panelId}
+          // The panel is removed from the DOM while collapsed, so only point at it
+          // while it exists.
+          aria-controls={isOpen ? panelId : undefined}
           onClick={onToggle}
           className={cn(
             "flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition-colors duration-200 sm:px-6 sm:py-5",
@@ -46,7 +48,7 @@ function FAQItem({ faq, isOpen, onToggle, id }) {
           >
             <ChevronDown
               className={cn(
-                "h-4 w-4 transition-transform duration-300",
+                "h-4 w-4 transition-transform duration-300 motion-reduce:transition-none [:root[data-reduced-motion=true]_&]:transition-none",
                 isOpen ? "rotate-180 text-emerald-700" : "text-slate-600",
               )}
               aria-hidden="true"

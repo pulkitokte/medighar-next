@@ -5,6 +5,23 @@ import { cn } from "@/shared/lib/cn.js";
 const VIEWPORT_MARGIN = 8;
 
 /**
+ * Accent colours for the focused trigger and the highlighted option. "blue"
+ * is the original look and the default, so every existing consumer renders
+ * exactly as before; a page opts in to another accent with the `accent`
+ * prop. Every class is a complete literal so Tailwind can generate it.
+ */
+const ACCENT_CLASSES = {
+  blue: {
+    trigger: "focus:border-blue-400 focus-visible:outline-blue-500",
+    option: "bg-blue-50 text-blue-700",
+  },
+  emerald: {
+    trigger: "focus:border-emerald-400 focus-visible:outline-emerald-600",
+    option: "bg-emerald-50 text-emerald-800",
+  },
+};
+
+/**
  * Normalizes a single option into a consistent { value, label } shape.
  * Accepts either a plain primitive (the existing, original API — every
  * pre-existing FilterSelect consumer passes a flat array like
@@ -41,8 +58,12 @@ function normalizeOption(option) {
  * normalizeOption above). `value` and `onChange` always operate on the
  * raw `value`, never the `label` — the label is purely a display
  * concern.
+ *
+ * `accent` ("blue" by default, or "emerald") only changes the focus ring
+ * and the highlighted-option colour.
  */
-function FilterSelect({ label, value, options, onChange }) {
+function FilterSelect({ label, value, options, onChange, accent = "blue" }) {
+  const accentClasses = ACCENT_CLASSES[accent] ?? ACCENT_CLASSES.blue;
   const [isOpen, setIsOpen] = useState(false);
   const [openUpward, setOpenUpward] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
@@ -180,7 +201,10 @@ function FilterSelect({ label, value, options, onChange }) {
         }
         onClick={() => (isOpen ? closeDropdown() : openDropdown())}
         onKeyDown={handleTriggerKeyDown}
-        className="transition-premium flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 hover:border-slate-300 focus:border-blue-400 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+        className={cn(
+          "transition-premium flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 hover:border-slate-300 focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+          accentClasses.trigger,
+        )}
       >
         <span className="truncate">
           {selectedOption ? selectedOption.label : value}
@@ -220,7 +244,7 @@ function FilterSelect({ label, value, options, onChange }) {
                 className={cn(
                   "cursor-pointer rounded-lg px-3 py-2 text-sm",
                   isActive
-                    ? "bg-blue-50 text-blue-700"
+                    ? accentClasses.option
                     : "text-slate-700 hover:bg-slate-50",
                   isSelected && !isActive && "font-medium text-slate-900",
                 )}

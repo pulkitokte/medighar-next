@@ -3,17 +3,42 @@ import { cn } from "@/shared/lib/cn.js";
 import { useBookmarks } from "@/hooks/useBookmarks.js";
 
 /**
+ * Colours for the unsaved and saved states. "blue" is the original look and
+ * the default, so every existing page renders exactly as before; a page
+ * opts in to "emerald" with the `accent` prop. Every class is a complete
+ * literal so Tailwind can generate it.
+ */
+const ACCENT_CLASSES = {
+  blue: {
+    saved: "border-blue-200 bg-blue-50 text-blue-600",
+    unsaved: "border-slate-200 bg-white text-slate-400 hover:text-slate-600",
+    fill: "fill-blue-600",
+    focus: "",
+  },
+  emerald: {
+    saved: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    unsaved:
+      "border-emerald-100 bg-white text-emerald-600 hover:border-emerald-200 hover:bg-emerald-50",
+    fill: "fill-emerald-600",
+    focus:
+      "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600",
+  },
+};
+
+/**
  * Reusable, entity-agnostic save/bookmark toggle. Works for any module by
  * passing its bookmark type ("doctor", "medicine", "disease", "pharmacy")
  * and the entity's id. Stops click propagation so it can be placed inside
  * clickable/navigable cards without triggering navigation.
  * The accessible name is constant; the saved state is conveyed by
  * aria-pressed so screen readers do not hear a contradictory name/state.
- * @param {{ type: "doctor"|"medicine"|"disease"|"pharmacy", id: string, className?: string }} props
+ * `accent` ("blue" by default, or "emerald") only changes colours.
+ * @param {{ type: "doctor"|"medicine"|"disease"|"pharmacy", id: string, className?: string, accent?: "blue"|"emerald" }} props
  */
-function SaveButton({ type, id, className }) {
+function SaveButton({ type, id, className, accent = "blue" }) {
   const { isBookmarked, toggle } = useBookmarks(type);
   const saved = isBookmarked(id);
+  const accentClasses = ACCENT_CLASSES[accent] ?? ACCENT_CLASSES.blue;
 
   const handleClick = (event) => {
     event.preventDefault();
@@ -29,14 +54,13 @@ function SaveButton({ type, id, className }) {
       aria-label="Save for later"
       className={cn(
         "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border shadow-sm transition-colors",
-        saved
-          ? "border-blue-200 bg-blue-50 text-blue-600"
-          : "border-slate-200 bg-white text-slate-400 hover:text-slate-600",
+        saved ? accentClasses.saved : accentClasses.unsaved,
+        accentClasses.focus,
         className,
       )}
     >
       <Bookmark
-        className={cn("h-4 w-4", saved && "fill-blue-600")}
+        className={cn("h-4 w-4", saved && accentClasses.fill)}
         aria-hidden="true"
       />
     </button>
