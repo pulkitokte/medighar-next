@@ -33,35 +33,45 @@ function PharmaciesPage() {
 
   return (
     <Section
-      paddingY="py-14 sm:py-20"
+      paddingY="py-10 sm:py-14"
       className="bg-gradient-to-b from-violet-50/40 via-white to-white"
     >
-      <Container className="flex flex-col gap-10">
+      <Container className="flex flex-col gap-6 sm:gap-8">
         <PageHeading
           title="Find a Pharmacy"
           subtitle="Discover trusted, verified pharmacies for quick and convenient access to medicines."
           center
         />
 
-        <DiscoveryHint
-          hintKey="pharmacy"
-          icon={Truck}
-          title="Filter for pharmacies that deliver"
-          description="Use the city and home delivery filters to find a pharmacy that's convenient for you — including ones that can deliver to your door."
-        />
+        {/* Notice, search/filter panel and search hint share one column width
+            and one tighter gap. The notice is a direct child (not wrapped in a
+            div of its own), so no empty gap is left when it has been
+            dismissed. */}
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+          <DiscoveryHint
+            hintKey="pharmacy"
+            icon={Truck}
+            accent="lavender"
+            title="Filter for pharmacies that deliver"
+            description="Use the city and home delivery filters to find a pharmacy that's convenient for you &mdash; including ones that can deliver to your door."
+          />
 
-        <div className="card-surface mx-auto flex w-full max-w-4xl flex-col gap-5 border border-violet-100 bg-white/90 p-5 sm:p-6">
-          <PharmacySearchBar value={searchQuery} onChange={setSearchQuery} />
-          <div className="h-px w-full bg-violet-50" aria-hidden="true" />
-          <PharmacyFilters value={filters} onChange={setFilters} />
+          <div className="flex w-full flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-16px_rgba(15,23,42,0.12)] sm:p-6">
+            <PharmacySearchBar value={searchQuery} onChange={setSearchQuery} />
+            <div className="h-px w-full bg-slate-100" aria-hidden="true" />
+            <PharmacyFilters value={filters} onChange={setFilters} />
+          </div>
+
+          <div className="flex justify-center">
+            <SearchHint />
+          </div>
         </div>
 
-        <div className="flex justify-center">
-          <SearchHint />
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <PharmacySort value={sortBy} onChange={setSortBy} />
+        <section aria-label="Pharmacy results" className="flex flex-col gap-5">
+          {/* The rule under the sort row ties it to the results below it. */}
+          <div className="border-b border-slate-200 pb-4">
+            <PharmacySort value={sortBy} onChange={setSortBy} />
+          </div>
 
           {loading ? (
             <LoadingState
@@ -83,12 +93,13 @@ function PharmaciesPage() {
           ) : (
             <PharmacyGrid pharmacies={paginatedPharmacies} />
           )}
-        </div>
+        </section>
 
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
           onPageChange={setCurrentPage}
+          accent="lavender"
         />
       </Container>
     </Section>

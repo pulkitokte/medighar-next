@@ -19,6 +19,14 @@ const ACCENT_CLASSES = {
     trigger: "focus:border-emerald-400 focus-visible:outline-emerald-600",
     option: "bg-emerald-50 text-emerald-800",
   },
+  amber: {
+    trigger: "focus:border-amber-400 focus-visible:outline-amber-600",
+    option: "bg-amber-50 text-amber-800",
+  },
+  lavender: {
+    trigger: "focus:border-violet-400 focus-visible:outline-violet-500",
+    option: "bg-violet-50 text-violet-800",
+  },
 };
 
 /**
@@ -59,7 +67,7 @@ function normalizeOption(option) {
  * raw `value`, never the `label` — the label is purely a display
  * concern.
  *
- * `accent` ("blue" by default, or "emerald") only changes the focus ring
+ * `accent` ("blue" by default, or "emerald" / "amber" / "lavender") only changes the focus ring
  * and the highlighted-option colour.
  */
 function FilterSelect({ label, value, options, onChange, accent = "blue" }) {

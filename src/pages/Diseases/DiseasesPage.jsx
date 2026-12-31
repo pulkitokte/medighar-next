@@ -32,28 +32,35 @@ function DiseasesPage() {
 
   return (
     <Section
-      paddingY="py-14 sm:py-20"
+      paddingY="py-10 sm:py-14"
       className="bg-gradient-to-b from-amber-50/40 via-white to-white"
     >
-      <Container className="flex flex-col gap-10">
+      <Container className="flex flex-col gap-6 sm:gap-8">
         <PageHeading
           title="Explore Diseases"
           subtitle="Understand symptoms, causes and treatment options for common conditions."
           center
         />
 
-        <div className="card-surface mx-auto flex w-full max-w-4xl flex-col gap-5 border border-amber-100 bg-white/90 p-5 sm:p-6">
-          <DiseaseSearchBar value={searchQuery} onChange={setSearchQuery} />
-          <div className="h-px w-full bg-amber-50" aria-hidden="true" />
-          <DiseaseFilters value={filters} onChange={setFilters} />
+        {/* The search/filter panel and the search hint share one column width
+            and one tighter gap. */}
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-4">
+          <div className="flex w-full flex-col gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-16px_rgba(15,23,42,0.12)] sm:p-6">
+            <DiseaseSearchBar value={searchQuery} onChange={setSearchQuery} />
+            <div className="h-px w-full bg-slate-100" aria-hidden="true" />
+            <DiseaseFilters value={filters} onChange={setFilters} />
+          </div>
+
+          <div className="flex justify-center">
+            <SearchHint />
+          </div>
         </div>
 
-        <div className="flex justify-center">
-          <SearchHint />
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <DiseaseSort value={sortBy} onChange={setSortBy} />
+        <section aria-label="Disease results" className="flex flex-col gap-5">
+          {/* The rule under the sort row ties it to the results below it. */}
+          <div className="border-b border-slate-200 pb-4">
+            <DiseaseSort value={sortBy} onChange={setSortBy} />
+          </div>
 
           {loading ? (
             <LoadingState
@@ -75,12 +82,13 @@ function DiseasesPage() {
           ) : (
             <DiseaseGrid diseases={paginatedDiseases} />
           )}
-        </div>
+        </section>
 
         <Pagination
           currentPage={currentPage}
           totalPages={totalPages}
           onPageChange={setCurrentPage}
+          accent="amber"
         />
       </Container>
     </Section>

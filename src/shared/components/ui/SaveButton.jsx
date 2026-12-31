@@ -23,6 +23,22 @@ const ACCENT_CLASSES = {
     focus:
       "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600",
   },
+  amber: {
+    saved: "border-amber-200 bg-amber-50 text-amber-700",
+    unsaved:
+      "border-amber-100 bg-white text-amber-600 hover:border-amber-200 hover:bg-amber-50",
+    fill: "fill-amber-600",
+    focus:
+      "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600",
+  },
+  lavender: {
+    saved: "border-violet-200 bg-violet-50 text-violet-700",
+    unsaved:
+      "border-violet-100 bg-white text-violet-500 hover:border-violet-200 hover:bg-violet-50",
+    fill: "fill-violet-500",
+    focus:
+      "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500",
+  },
 };
 
 /**
@@ -32,8 +48,8 @@ const ACCENT_CLASSES = {
  * clickable/navigable cards without triggering navigation.
  * The accessible name is constant; the saved state is conveyed by
  * aria-pressed so screen readers do not hear a contradictory name/state.
- * `accent` ("blue" by default, or "emerald") only changes colours.
- * @param {{ type: "doctor"|"medicine"|"disease"|"pharmacy", id: string, className?: string, accent?: "blue"|"emerald" }} props
+ * `accent` ("blue" by default, or "emerald" / "amber" / "lavender") only changes colours.
+ * @param {{ type: "doctor"|"medicine"|"disease"|"pharmacy", id: string, className?: string, accent?: "blue"|"emerald"|"amber"|"lavender" }} props
  */
 function SaveButton({ type, id, className, accent = "blue" }) {
   const { isBookmarked, toggle } = useBookmarks(type);

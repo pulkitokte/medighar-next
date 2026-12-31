@@ -4,7 +4,7 @@ import { cn } from "@/shared/lib/cn.js";
 /**
  * Accent colours for the focus ring, the current page and the hover state.
  * "blue" is the original look and the default, so every existing page
- * renders exactly as before; a page opts in to "emerald" with the `accent`
+ * renders exactly as before; a page opts in to "emerald", "amber" or "lavender" with the `accent`
  * prop. Every class is a complete literal so Tailwind can generate it.
  */
 const ACCENT_CLASSES = {
@@ -19,6 +19,20 @@ const ACCENT_CLASSES = {
     hover:
       "hover:border-emerald-200 hover:bg-emerald-50 disabled:hover:border-slate-200",
   },
+  amber: {
+    focus: "focus-visible:outline-amber-600",
+    current: "bg-amber-700 text-white shadow-sm shadow-amber-900/10",
+    hover:
+      "hover:border-amber-200 hover:bg-amber-50 disabled:hover:border-slate-200",
+  },
+  // Soft lavender: a pale fill with dark violet text for the current page
+  // (calm, and readable without relying on white text).
+  lavender: {
+    focus: "focus-visible:outline-violet-500",
+    current: "border border-violet-300 bg-violet-100 text-violet-900 shadow-sm",
+    hover:
+      "hover:border-violet-200 hover:bg-violet-50 disabled:hover:border-slate-200",
+  },
 };
 
 /**
@@ -26,7 +40,7 @@ const ACCENT_CLASSES = {
  *   currentPage: number,
  *   totalPages: number,
  *   onPageChange: (page: number) => void,
- *   accent?: "blue" | "emerald",
+ *   accent?: "blue" | "emerald" | "amber" | "lavender",
  * }} props
  */
 function Pagination({

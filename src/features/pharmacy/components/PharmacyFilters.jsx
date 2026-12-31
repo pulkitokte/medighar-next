@@ -18,19 +18,24 @@ function PharmacyFilters({ value, onChange }) {
     onChange({ ...value, homeDeliveryOnly: !value.homeDeliveryOnly });
   };
 
+  // Phones: Type beside City, with the toggle on its own full-width row.
+  // From sm: one row, with the two selects sharing the space and the toggle
+  // sized to its label (the selects used to shrink to just "All").
   return (
-    <div className="flex w-full flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:gap-6">
+    <div className="grid w-full grid-cols-2 items-end gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))_auto] sm:gap-4">
       <FilterSelect
         label="Type"
         value={value.type}
         options={["All", ...PHARMACY_TYPES]}
         onChange={handleFieldChange("type")}
+        accent="lavender"
       />
       <FilterSelect
         label="City"
         value={value.city}
         options={CITY_OPTIONS}
         onChange={handleFieldChange("city")}
+        accent="lavender"
       />
 
       <button
@@ -38,11 +43,11 @@ function PharmacyFilters({ value, onChange }) {
         aria-pressed={value.homeDeliveryOnly}
         onClick={toggleHomeDelivery}
         className={cn(
-          "transition-premium inline-flex h-10 items-center gap-2 rounded-full border px-4 text-sm font-medium",
-          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600",
+          "col-span-2 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border px-4 text-sm font-medium transition-colors duration-200 sm:col-span-1 sm:w-auto",
+          "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-500",
           value.homeDeliveryOnly
-            ? "border-violet-200 bg-violet-100 text-violet-700"
-            : "border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:bg-violet-50",
+            ? "border-violet-300 bg-violet-100 text-violet-900"
+            : "border-slate-200 bg-white text-slate-700 hover:border-violet-200 hover:bg-violet-50",
         )}
       >
         <Truck className="h-4 w-4" aria-hidden="true" />

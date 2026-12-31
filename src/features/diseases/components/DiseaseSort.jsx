@@ -8,32 +8,36 @@ const SORT_OPTIONS = [
 ];
 
 function DiseaseSort({ value, onChange }) {
+  // The label and the options share one wrapping row, so on a phone the
+  // label stays beside the first option instead of taking its own line.
   return (
-    <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
-      <span className="text-sm font-medium text-slate-700">Sort by</span>
-      <div className="flex flex-wrap items-center gap-2">
-        {SORT_OPTIONS.map((option) => {
-          const isActive = value === option.key;
+    <div
+      role="group"
+      aria-label="Sort diseases"
+      className="flex w-full flex-wrap items-center gap-2 sm:justify-end"
+    >
+      <span className="mr-1 text-sm font-medium text-slate-700">Sort by</span>
+      {SORT_OPTIONS.map((option) => {
+        const isActive = value === option.key;
 
-          return (
-            <button
-              key={option.key}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onChange(option.key)}
-              className={cn(
-                "transition-premium rounded-full border px-4 py-1.5 text-sm font-medium",
-                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600",
-                isActive
-                  ? "border-amber-600 bg-amber-600 text-white shadow-sm"
-                  : "border-slate-200 bg-white text-slate-600 hover:border-amber-200 hover:bg-amber-50",
-              )}
-            >
-              {option.label}
-            </button>
-          );
-        })}
-      </div>
+        return (
+          <button
+            key={option.key}
+            type="button"
+            aria-pressed={isActive}
+            onClick={() => onChange(option.key)}
+            className={cn(
+              "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors duration-200",
+              "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600",
+              isActive
+                ? "border-amber-700 bg-amber-700 text-white shadow-sm"
+                : "border-slate-200 bg-white text-slate-700 hover:border-amber-200 hover:bg-amber-50",
+            )}
+          >
+            {option.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
