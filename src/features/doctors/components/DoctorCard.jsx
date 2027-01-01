@@ -52,6 +52,7 @@ function DoctorCard({ doctor, className }) {
       <SaveButton
         type="doctor"
         id={doctor.id}
+        accent="emerald"
         className="absolute right-3 top-3 sm:right-4 sm:top-4"
       />
 
@@ -86,7 +87,10 @@ function DoctorCard({ doctor, className }) {
         <MetaItem icon={Clock} iconClassName="text-slate-400">
           {doctor.experienceYears} yrs experience
         </MetaItem>
-        <MetaItem icon={Star} iconClassName="fill-amber-400 text-amber-400">
+        <MetaItem
+          icon={Star}
+          iconClassName="fill-amber-400 text-amber-400"
+        >
           {ratingLabel}
         </MetaItem>
         <MetaItem icon={IndianRupee} iconClassName="text-slate-400">
